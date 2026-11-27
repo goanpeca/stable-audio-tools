@@ -97,13 +97,22 @@ def get_s3_contents(
     recursive=True,
     debug=False,
     profile=None,
+    *,
+    filter=None,  # noqa: A002  deprecated alias for filter_str
 ):
     """
     Returns a list of S3 object keys relative to ``dataset_path``, matching the
     output shape of the previous ``aws s3 ls`` based implementation. Uses boto3
     directly so it works against any S3-compatible endpoint when
     ``AWS_ENDPOINT_URL`` is set.
+
+    ``filter`` is a deprecated keyword alias for ``filter_str``, kept only for
+    callers of the old ``dataset.get_s3_contents(..., filter=...)`` signature.
     """
+    if filter is not None:
+        if filter_str:
+            raise TypeError("get_s3_contents() got both 'filter' and 'filter_str'; use 'filter_str'")
+        filter_str = filter
     # Ensure dataset_path ends with a trailing slash
     if dataset_path != '' and not dataset_path.endswith('/'):
         dataset_path += '/'

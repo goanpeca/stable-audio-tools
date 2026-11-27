@@ -268,6 +268,22 @@ def test_get_s3_contents_applies_filter():
     assert keys == ["a.tar", "c.tar"]
 
 
+@pytest.mark.parametrize("kwarg", ["filter_str", "filter"])
+def test_get_s3_contents_accepts_filter_alias(kwarg):
+    pages = [{"Contents": [{"Key": "prefix/a.tar"}, {"Key": "prefix/b.txt"}]}]
+    client = _fake_client(pages=pages)
+
+    with mock.patch.object(s3, "_get_s3_client", return_value=client):
+        keys = s3.get_s3_contents("s3://bucket/prefix/", **{kwarg: "tar"})
+
+    assert keys == ["a.tar"]
+
+
+def test_get_s3_contents_rejects_filter_and_filter_str():
+    with pytest.raises(TypeError, match="both 'filter' and 'filter_str'"):
+        s3.get_s3_contents("s3://bucket/prefix/", filter_str="tar", filter="tar")
+
+
 def test_get_s3_contents_rejects_non_s3_url():
     with pytest.raises(ValueError):
         s3.get_s3_contents("not-an-s3-url/")
